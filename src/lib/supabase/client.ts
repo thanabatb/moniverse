@@ -1,4 +1,4 @@
-import { createClient } from "@supabase/supabase-js";
+import { createBrowserClient } from "@supabase/ssr";
 
 import { env, hasSupabaseEnv } from "@/lib/env";
 
@@ -7,6 +7,8 @@ export function createBrowserSupabaseClient() {
     throw new Error("Supabase environment variables are missing.");
   }
 
-  return createClient(env.nextPublicSupabaseUrl, env.nextPublicSupabaseAnonKey);
+  return createBrowserClient(
+    env.nextPublicSupabaseUrl,
+    env.nextPublicSupabaseAnonKey,
+  );
 }
-

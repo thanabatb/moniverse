@@ -4,6 +4,7 @@ import {
   isWithinInterval,
   parseISO,
   startOfMonth,
+  subMonths,
 } from "date-fns";
 
 import type { Transaction } from "@/types/database";
@@ -13,6 +14,13 @@ export type MonthlySummary = {
   expense: number;
   net: number;
   withholding: number;
+};
+
+export type MonthlyTrendPoint = {
+  label: string;
+  income: number;
+  expense: number;
+  net: number;
 };
 
 export function calculateMonthlySummary(
@@ -48,8 +56,8 @@ export function calculateMonthlySummary(
   return totals;
 }
 
-export function formatCurrency(value: number, currency = "USD") {
-  return new Intl.NumberFormat("en-US", {
+export function formatCurrency(value: number, currency = "THB") {
+  return new Intl.NumberFormat("th-TH", {
     style: "currency",
     currency,
     maximumFractionDigits: 2,
@@ -61,4 +69,26 @@ export function getCurrentMonthPeriod(now = new Date()) {
     start: format(startOfMonth(now), "yyyy-MM-dd"),
     end: format(endOfMonth(now), "yyyy-MM-dd"),
   };
+}
+
+export function calculateMonthlyTrend(
+  transactions: Transaction[],
+  monthCount = 6,
+  now = new Date(),
+): MonthlyTrendPoint[] {
+  return Array.from({ length: monthCount }, (_, index) => {
+    const monthDate = subMonths(now, monthCount - index - 1);
+    const period = {
+      start: format(startOfMonth(monthDate), "yyyy-MM-dd"),
+      end: format(endOfMonth(monthDate), "yyyy-MM-dd"),
+    };
+    const summary = calculateMonthlySummary(transactions, period);
+
+    return {
+      label: format(monthDate, "MMM"),
+      income: summary.income,
+      expense: summary.expense,
+      net: summary.net,
+    };
+  });
 }

@@ -1,6 +1,8 @@
 import Link from "next/link";
 
+import { SignOutButton } from "@/components/auth/sign-out-button";
 import { TransactionList } from "@/components/transactions/transaction-list";
+import type { MonthlyTrendPoint } from "@/lib/finance/summary";
 import type { Transaction } from "@/types/database";
 
 type Metric = {
@@ -9,16 +11,63 @@ type Metric = {
 };
 
 type DashboardShellProps = {
+  isAuthenticated: boolean;
+  planActionHref: string;
+  planActionLabel: string;
+  primaryActionHref: string;
+  primaryActionLabel: string;
   metrics: Metric[];
   insights: string[];
+  monthlyTrend: MonthlyTrendPoint[];
   recentTransactions: Transaction[];
 };
 
+function getLinePath(values: number[], width: number, height: number, maxValue: number) {
+  if (values.length === 0) {
+    return "";
+  }
+
+  const stepX = values.length > 1 ? width / (values.length - 1) : 0;
+
+  return values
+    .map((value, index) => {
+      const x = index * stepX;
+      const y = height - (value / maxValue) * height;
+      return `${index === 0 ? "M" : "L"} ${x.toFixed(2)} ${y.toFixed(2)}`;
+    })
+    .join(" ");
+}
+
 export function DashboardShell({
+  isAuthenticated,
+  planActionHref,
+  planActionLabel,
+  primaryActionHref,
+  primaryActionLabel,
   metrics,
   insights,
+  monthlyTrend,
   recentTransactions,
 }: DashboardShellProps) {
+  const chartWidth = 640;
+  const chartHeight = 220;
+  const highestValue = Math.max(
+    1,
+    ...monthlyTrend.flatMap((point) => [point.income, point.expense]),
+  );
+  const incomePath = getLinePath(
+    monthlyTrend.map((point) => point.income),
+    chartWidth,
+    chartHeight,
+    highestValue,
+  );
+  const expensePath = getLinePath(
+    monthlyTrend.map((point) => point.expense),
+    chartWidth,
+    chartHeight,
+    highestValue,
+  );
+
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
       <section className="relative overflow-hidden rounded-[40px] border border-[rgba(127,131,119,0.22)] bg-[linear-gradient(180deg,rgba(255,255,255,0.94),rgba(242,244,232,0.96))] p-8 text-[var(--color-text)] shadow-[var(--shadow-lg)] backdrop-blur md:p-10">
@@ -40,45 +89,49 @@ export function DashboardShell({
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-2 text-sm text-[var(--color-text-muted)]">
-              <span className="rounded-full border border-[rgba(127,131,119,0.2)] bg-[rgba(255,255,255,0.76)] px-4 py-2">
-                Monthly Clarity
-              </span>
-              <span className="rounded-full border border-[rgba(127,131,119,0.2)] bg-[rgba(255,255,255,0.76)] px-4 py-2">
-                Subscription Awareness
-              </span>
-              <span className="rounded-full border border-[rgba(127,131,119,0.2)] bg-[rgba(255,255,255,0.76)] px-4 py-2">
-                Tax Signals
-              </span>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href={planActionHref}
+                className="inline-flex items-center rounded-full border border-[rgba(200,255,0,0.34)] bg-[linear-gradient(180deg,var(--color-primary),var(--color-primary-hover))] px-5 py-2.5 text-sm font-semibold text-[var(--color-text)] shadow-[var(--shadow-accent)] transition hover:brightness-[1.02]"
+              >
+                {planActionLabel}
+              </Link>
+
+              {isAuthenticated ? (
+                <SignOutButton
+                  className="inline-flex items-center rounded-full border border-[var(--color-border)] bg-[rgba(255,255,255,0.82)] px-5 py-2.5 text-sm font-medium text-[var(--color-text)] transition hover:bg-[rgba(255,255,255,0.96)]"
+                  label="Logout"
+                />
+              ) : null}
             </div>
           </div>
 
           <div className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-start">
             <div className="relative">
               <p className="text-sm uppercase tracking-[0.35em] text-[var(--color-text-muted)]">
-                Live Personal Finance Dashboard
+                Money Overview
               </p>
               <h1 className="mt-5 max-w-4xl text-5xl font-semibold leading-[0.94] tracking-[-0.04em] sm:text-6xl lg:text-7xl">
-                Track every move.
+                Your money,
                 <br />
-                See your{" "}
+                plan the{" "}
                 <span className="inline-block rounded-[22px] bg-[rgba(200,255,0,0.72)] px-3 py-1 text-[var(--color-text)]">
-                  monthly balance
-                </span>{" "}
-                and spot what matters.
+                  next month
+                </span>
+                .
               </h1>
               <p className="mt-6 max-w-3xl text-lg leading-8 text-[var(--color-text-muted)]">
-                Live transaction data now powers the monthly summary. The next
-                layers are recurring subscriptions, yearly tax estimates, and
-                smarter insights built around your actual spending flow.
+                See what you spent this month, what remains right now, and how
+                much room you have to carry into the next one. Keep the home
+                screen practical: add transactions fast and read your status at a glance.
               </p>
 
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link
-                  href="/transactions/new"
+                  href={primaryActionHref}
                   className="rounded-2xl border border-[rgba(200,255,0,0.38)] bg-[linear-gradient(180deg,var(--color-primary),var(--color-primary-hover))] px-6 py-3 text-sm font-semibold text-[var(--color-text)] shadow-[var(--shadow-accent-strong)] transition hover:brightness-[1.02]"
                 >
-                  Add Transaction
+                  {primaryActionLabel}
                 </Link>
                 <Link
                   href="/transactions"
@@ -86,53 +139,6 @@ export function DashboardShell({
                 >
                   View Transactions
                 </Link>
-              </div>
-
-              <div className="relative mt-14 hidden h-44 overflow-hidden rounded-[28px] border border-[rgba(127,131,119,0.16)] bg-[linear-gradient(180deg,rgba(255,255,255,0.54),rgba(242,244,232,0.58))] lg:block">
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 920 180"
-                  className="absolute inset-0 h-full w-full"
-                >
-                  <path
-                    d="M0 120 C80 150, 120 50, 210 75 S340 190, 430 120 S560 30, 650 92 S780 175, 920 60"
-                    fill="none"
-                    stroke="rgba(34,39,21,0.92)"
-                    strokeWidth="4"
-                    strokeLinecap="round"
-                  />
-                  <circle cx="210" cy="75" r="9" fill="var(--color-primary)" />
-                  <circle cx="430" cy="120" r="9" fill="var(--color-text)" />
-                  <circle cx="650" cy="92" r="9" fill="#58e5ef" />
-                  <circle cx="790" cy="145" r="9" fill="#e6d05a" />
-                </svg>
-
-                <div className="absolute left-8 top-6 rounded-2xl border border-[rgba(127,131,119,0.18)] bg-white/88 px-4 py-3 shadow-[var(--shadow-sm)]">
-                  <p className="text-xs uppercase tracking-[0.24em] text-[var(--color-text-muted)]">
-                    Monthly Income
-                  </p>
-                  <p className="mt-2 text-xl font-semibold text-[var(--color-text)]">
-                    {metrics[0]?.value}
-                  </p>
-                </div>
-
-                <div className="absolute left-[38%] top-16 rounded-2xl border border-[rgba(127,131,119,0.18)] bg-white/88 px-4 py-3 shadow-[var(--shadow-sm)]">
-                  <p className="text-xs uppercase tracking-[0.24em] text-[var(--color-text-muted)]">
-                    Withholding
-                  </p>
-                  <p className="mt-2 text-xl font-semibold text-[var(--color-text)]">
-                    {metrics[3]?.value}
-                  </p>
-                </div>
-
-                <div className="absolute right-8 top-9 rounded-2xl border border-[rgba(127,131,119,0.18)] bg-white/88 px-4 py-3 shadow-[var(--shadow-sm)]">
-                  <p className="text-xs uppercase tracking-[0.24em] text-[var(--color-text-muted)]">
-                    Net Balance
-                  </p>
-                  <p className="mt-2 text-xl font-semibold text-[var(--color-text)]">
-                    {metrics[2]?.value}
-                  </p>
-                </div>
               </div>
             </div>
 
@@ -165,6 +171,115 @@ export function DashboardShell({
         </div>
       </section>
 
+      <section className="rounded-[32px] border border-[var(--card-border)] bg-[linear-gradient(180deg,rgba(255,255,255,0.76),rgba(242,244,232,0.88))] p-6 shadow-[var(--shadow-md)] backdrop-blur">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+          <div className="max-w-xl">
+            <p className="text-sm font-medium uppercase tracking-[0.25em] text-[var(--color-text-muted)]">
+              Monthly Cashflow Trend
+            </p>
+            <h2 className="mt-3 text-3xl font-semibold tracking-tight">
+              Real graph from your recent transaction history.
+            </h2>
+            <p className="mt-3 text-[var(--color-text-muted)]">
+              Income and expense are plotted by month so you can see whether your
+              cashflow is tightening or opening up over time.
+            </p>
+
+            <div className="mt-5 flex flex-wrap gap-3 text-sm">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[rgba(127,131,119,0.2)] bg-white/70 px-4 py-2 text-[var(--color-text)]">
+                <span className="h-2.5 w-2.5 rounded-full bg-[var(--color-primary)]" />
+                Income
+              </span>
+              <span className="inline-flex items-center gap-2 rounded-full border border-[rgba(127,131,119,0.2)] bg-white/70 px-4 py-2 text-[var(--color-text)]">
+                <span className="h-2.5 w-2.5 rounded-full bg-[var(--color-text)]" />
+                Expense
+              </span>
+            </div>
+          </div>
+
+          <div className="grid w-full gap-3 sm:grid-cols-3 lg:max-w-sm">
+            {metrics.map((metric) => (
+              <article
+                key={metric.label}
+                className="rounded-[24px] border border-[rgba(127,131,119,0.18)] bg-white/72 p-4 shadow-[var(--shadow-sm)]"
+              >
+                <p className="text-xs uppercase tracking-[0.2em] text-[var(--color-text-muted)]">
+                  {metric.label}
+                </p>
+                <p className="mt-2 text-xl font-semibold tracking-tight text-[var(--color-text)]">
+                  {metric.value}
+                </p>
+              </article>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-8 overflow-hidden rounded-[28px] border border-[rgba(127,131,119,0.16)] bg-[linear-gradient(180deg,rgba(255,255,255,0.7),rgba(242,244,232,0.82))] p-4 sm:p-6">
+          <svg
+            aria-label="Monthly income and expense trend"
+            role="img"
+            viewBox={`0 0 ${chartWidth} ${chartHeight + 36}`}
+            className="h-auto w-full"
+          >
+            {[0, 1, 2, 3].map((row) => {
+              const y = (chartHeight / 3) * row;
+              return (
+                <line
+                  key={row}
+                  x1="0"
+                  y1={y}
+                  x2={chartWidth}
+                  y2={y}
+                  stroke="rgba(127,131,119,0.22)"
+                  strokeDasharray="6 8"
+                />
+              );
+            })}
+
+            <path
+              d={incomePath}
+              fill="none"
+              stroke="var(--color-primary)"
+              strokeWidth="4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d={expensePath}
+              fill="none"
+              stroke="var(--color-text)"
+              strokeWidth="4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+
+            {monthlyTrend.map((point, index) => {
+              const stepX = monthlyTrend.length > 1 ? chartWidth / (monthlyTrend.length - 1) : 0;
+              const x = index * stepX;
+              const incomeY = chartHeight - (point.income / highestValue) * chartHeight;
+              const expenseY = chartHeight - (point.expense / highestValue) * chartHeight;
+
+              return (
+                <g key={point.label}>
+                  <circle cx={x} cy={incomeY} r="6" fill="var(--color-primary)" />
+                  <circle cx={x} cy={expenseY} r="6" fill="var(--color-text)" />
+                  <text
+                    x={x}
+                    y={chartHeight + 24}
+                    textAnchor="middle"
+                    fill="var(--color-text-muted)"
+                    fontSize="14"
+                    fontFamily="IBM Plex Sans, sans-serif"
+                  >
+                    {point.label}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+        </div>
+      </section>
+
       <section className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
         <article className="rounded-[28px] border border-[var(--card-border)] bg-[linear-gradient(180deg,rgba(255,255,255,0.72),rgba(242,244,232,0.85))] p-6 shadow-[var(--shadow-sm)] backdrop-blur">
           <p className="text-sm font-medium uppercase tracking-[0.25em] text-[var(--color-text-muted)]">
@@ -177,7 +292,7 @@ export function DashboardShell({
 
         <article className="rounded-[28px] border border-[var(--card-border)] bg-[linear-gradient(180deg,rgba(255,255,255,0.72),rgba(242,244,232,0.85))] p-6 shadow-[var(--shadow-sm)] backdrop-blur">
           <p className="text-sm font-medium uppercase tracking-[0.25em] text-[var(--color-text-muted)]">
-            Starter Insights
+            Money Notes
           </p>
           <ul className="mt-5 space-y-3 text-[var(--color-text)]">
             {insights.map((insight) => (
