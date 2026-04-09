@@ -30,7 +30,7 @@ export default async function HomePage() {
         ];
 
   return (
-    <main className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(61,145,255,0.22),_transparent_28%),linear-gradient(180deg,_#07111f_0%,_#0b1629_44%,_#eef4fb_44%,_#f8fbff_100%)] px-6 py-10 text-slate-950">
+    <main className="min-h-screen px-6 py-10 text-[var(--color-text)]">
       <DashboardShell
         insights={insights}
         recentTransactions={recentTransactions}

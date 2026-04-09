@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Moniverse",
+  title: "Moniverse — Your money, yourniverse",
   description: "Track income, expenses, subscriptions, and yearly tax signals.",
 };
 
