@@ -6,6 +6,14 @@ type TransactionListProps = {
 };
 
 export function TransactionList({ transactions }: TransactionListProps) {
+  if (transactions.length === 0) {
+    return (
+      <div className="rounded-3xl border border-dashed border-slate-300 bg-white/70 p-8 text-sm text-slate-500">
+        No transactions yet.
+      </div>
+    );
+  }
+
   return (
     <div className="overflow-hidden rounded-3xl border border-[var(--card-border)] bg-[var(--card)]">
       <table className="min-w-full border-collapse text-left text-sm">
@@ -24,7 +32,9 @@ export function TransactionList({ transactions }: TransactionListProps) {
               <td className="px-4 py-3">{transaction.name}</td>
               <td className="px-4 py-3">{transaction.category}</td>
               <td className="px-4 py-3 capitalize">{transaction.type}</td>
-              <td className="px-4 py-3">{formatCurrency(transaction.amount)}</td>
+              <td className="px-4 py-3 font-medium">
+                {formatCurrency(transaction.amount)}
+              </td>
               <td className="px-4 py-3">{transaction.date}</td>
             </tr>
           ))}
@@ -33,4 +43,3 @@ export function TransactionList({ transactions }: TransactionListProps) {
     </div>
   );
 }
-

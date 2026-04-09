@@ -8,3 +8,6 @@ export function hasSupabaseEnv() {
   return Boolean(env.nextPublicSupabaseUrl && env.nextPublicSupabaseAnonKey);
 }
 
+export function hasServerSupabaseEnv() {
+  return Boolean(env.nextPublicSupabaseUrl && env.supabaseServiceRoleKey);
+}

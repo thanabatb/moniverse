@@ -1,4 +1,10 @@
-import { isWithinInterval, parseISO } from "date-fns";
+import {
+  endOfMonth,
+  format,
+  isWithinInterval,
+  parseISO,
+  startOfMonth,
+} from "date-fns";
 
 import type { Transaction } from "@/types/database";
 
@@ -50,3 +56,9 @@ export function formatCurrency(value: number, currency = "USD") {
   }).format(value);
 }
 
+export function getCurrentMonthPeriod(now = new Date()) {
+  return {
+    start: format(startOfMonth(now), "yyyy-MM-dd"),
+    end: format(endOfMonth(now), "yyyy-MM-dd"),
+  };
+}

@@ -13,6 +13,18 @@ export type Transaction = {
   withholdingRate: number;
 };
 
+export type TransactionInsert = {
+  date: string;
+  type: TransactionType;
+  amount: number;
+  category: string;
+  name: string;
+  note: string | null;
+  subscriptionId: string | null;
+  isRecurringCandidate: boolean;
+  withholdingRate: number;
+};
+
 export type SubscriptionPlan = "monthly" | "annual";
 
 export type Subscription = {
@@ -26,4 +38,3 @@ export type Subscription = {
   sourceTransactionName: string | null;
   isActive: boolean;
 };
-

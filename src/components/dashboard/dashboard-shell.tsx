@@ -1,3 +1,8 @@
+import Link from "next/link";
+
+import { TransactionList } from "@/components/transactions/transaction-list";
+import type { Transaction } from "@/types/database";
+
 type Metric = {
   label: string;
   value: string;
@@ -6,11 +11,13 @@ type Metric = {
 type DashboardShellProps = {
   metrics: Metric[];
   insights: string[];
+  recentTransactions: Transaction[];
 };
 
 export function DashboardShell({
   metrics,
   insights,
+  recentTransactions,
 }: DashboardShellProps) {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
@@ -24,15 +31,23 @@ export function DashboardShell({
               Moniverse keeps the money story readable.
             </h1>
             <p className="mt-4 text-base text-slate-300">
-              The repo is now set up for implementation with a Next.js app,
-              Supabase schema, validation, and finance-rule modules.
+              Live transaction data now powers the monthly summary. The next layers
+              are recurring subscriptions, yearly tax estimates, and smarter insights.
             </p>
           </div>
-          <div className="rounded-3xl border border-sky-200/10 bg-white/5 px-5 py-4">
-            <p className="text-xs uppercase tracking-[0.25em] text-slate-400">
-              MVP Focus
-            </p>
-            <p className="mt-2 text-lg font-medium">Transactions, summaries, subscriptions</p>
+          <div className="flex gap-3">
+            <Link
+              href="/transactions"
+              className="rounded-2xl border border-white/10 bg-white/5 px-5 py-3 text-sm font-medium text-white transition hover:bg-white/10"
+            >
+              View Transactions
+            </Link>
+            <Link
+              href="/transactions/new"
+              className="rounded-2xl bg-sky-400 px-5 py-3 text-sm font-medium text-slate-950 transition hover:bg-sky-300"
+            >
+              Add Transaction
+            </Link>
           </div>
         </div>
       </section>
@@ -54,15 +69,11 @@ export function DashboardShell({
       <section className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
         <article className="rounded-[28px] border border-[var(--card-border)] bg-[var(--card)] p-6 backdrop-blur">
           <p className="text-sm font-medium uppercase tracking-[0.25em] text-slate-400">
-            Ready Structure
+            Recent Transactions
           </p>
-          <ul className="mt-5 space-y-3 text-slate-700">
-            <li>`src/app` for routes and page layout</li>
-            <li>`src/lib/finance` for summary and tax logic</li>
-            <li>`src/lib/subscriptions` for recurring rules</li>
-            <li>`src/lib/validations` for Zod schemas</li>
-            <li>`supabase/migrations` for the database source of truth</li>
-          </ul>
+          <div className="mt-5">
+            <TransactionList transactions={recentTransactions} />
+          </div>
         </article>
 
         <article className="rounded-[28px] border border-[var(--card-border)] bg-[var(--card)] p-6 backdrop-blur">
@@ -79,4 +90,3 @@ export function DashboardShell({
     </div>
   );
 }
-
